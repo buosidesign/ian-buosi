@@ -1,0 +1,38 @@
+export const categories = ["Fashion", "Editorial", "Commercial", "Music"] as const;
+
+export type Category = (typeof categories)[number];
+
+export const projectCategory: Record<string, Category> = {
+  Dior: "Fashion",
+  Lacoste: "Fashion",
+  Iceberg: "Fashion",
+  "EB Denim": "Fashion",
+  Revenge: "Fashion",
+  "Rose in Good Faith": "Fashion",
+  "Groupie NYC": "Fashion",
+  "Terminal 27": "Fashion",
+  "Don Toliver - Flaunt Magazine": "Editorial",
+  "Brent Faiyaz - Flaunt Magazine": "Editorial",
+  "Swae Lee - Spin Magazine": "Editorial",
+  "Travis Scott - Outlander Magazine": "Editorial",
+  "FYoung Magazine": "Editorial",
+  "Gunna - Under Armour": "Commercial",
+  "Oakley x 100 Thieves": "Commercial",
+  "Oakley x Fortnite": "Commercial",
+  Zumo: "Commercial",
+  Auracles: "Commercial",
+  BWFH: "Commercial",
+  Jordan: "Commercial",
+  Tyga: "Commercial",
+  Adidas: "Commercial",
+  "Young Thug": "Music",
+  "Melly Mike": "Music",
+  "Yan B": "Music",
+  "Gali and Matias": "Music",
+  "Future Metro Boomin": "Music",
+  "Chase Shakur": "Music",
+  "Kodak Black": "Music",
+  "Orville Peck": "Music",
+  "Willow Smith": "Music",
+  "Stevie Wonder": "Music",
+};

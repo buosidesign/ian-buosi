@@ -46,3 +46,7 @@ next-env.d.ts
 # cloudflare
 .wrangler
 .dev.vars*
+
+# sanity content
+/public/media/
+/app/content/site-content.json

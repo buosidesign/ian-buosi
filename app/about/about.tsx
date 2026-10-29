@@ -1,6 +1,8 @@
 "use client";
 
 import { usePageReveal } from "@/hooks/usePageReveal";
+import { contactEmail, instagramUrl } from "../seo/site";
+import { siteContent } from "../content/site-content";
 import { SiteLogo, SiteNav } from "../nav";
 
 export function About() {
@@ -11,26 +13,15 @@ export function About() {
       <main className="c-about__inner">
         <div className="c-about__top">
           <div className="c-about__bio align--center">
-            <p>
-              Ian Buosi is a Brazilian-born, New York–raised photographer and
-              director whose work blends artistry with global influence.
-              Beginning with photography and expanding into film, he has built
-              a diverse body of work across fashion, music, and commercial
-              campaigns. His clients range from internationally acclaimed
-              artists to world-leading companies, where he brings a cinematic
-              sensibility and editorial precision.
-            </p>
-            <p>
-              Known for balancing cultural authenticity with luxury
-              storytelling, Ian crafts imagery that resonates across both
-              commercial and creative worlds.
-            </p>
+            {siteContent.settings.bio.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
           </div>
         </div>
         <div className="c-about__links flex justify--space-between gap-8 rgap-2 sm-gap-4">
           <div className="align--left">
             <span className="anchor-item">
-              <a href="mailto:ian@iyn.agency" title="Contact">
+              <a href={`mailto:${contactEmail}`} title="Contact">
                 Contact
               </a>
             </span>
@@ -38,7 +29,7 @@ export function About() {
           <div className="align--right">
             <span className="anchor-item">
               <a
-                href="https://www.instagram.com/ianbuosi"
+                href={instagramUrl}
                 title="Instagram"
                 target="_blank"
                 rel="noopener"

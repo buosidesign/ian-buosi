@@ -9,7 +9,7 @@ type PageMetadataInput = {
 };
 
 export function pageMetadata({ title, description, path }: PageMetadataInput): Metadata {
-  const fullTitle = title.includes(siteName) ? title : `${title} — ${siteName}`;
+  const fullTitle = title.includes(siteName) ? title : `${title} - ${siteName}`;
   return {
     title,
     description,

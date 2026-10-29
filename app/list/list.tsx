@@ -50,15 +50,21 @@ export function List() {
     }
     for (const video of projectVideos) {
       if (byProject.has(video.project)) continue;
-      byProject.set(video.project, [
-        {
-          src: video.poster,
-          width: video.width,
-          height: video.height,
-          alt: video.project,
-          project: video.project,
-        },
-      ]);
+      byProject.set(
+        video.project,
+        video.poster && video.width && video.height
+          ? [
+              {
+                src: video.poster,
+                width: video.width,
+                height: video.height,
+                assetId: video.poster,
+                alt: video.project,
+                project: video.project,
+              },
+            ]
+          : [],
+      );
     }
     const videoCount = (name: string) =>
       projectVideos.filter((video) => video.project === name).length;
@@ -70,8 +76,8 @@ export function List() {
     }));
   }, []);
 
-  for (const project of projects) {
-    preload(project.images[0].src, { as: "image", fetchPriority: "low" });
+  for (const { images } of projects) {
+    if (images[0]) preload(images[0].src, { as: "image", fetchPriority: "low" });
   }
 
   const matches = (name: string, category: Category | null) =>

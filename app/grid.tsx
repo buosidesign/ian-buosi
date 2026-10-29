@@ -12,6 +12,7 @@ import type { GridImage } from "./grid-images";
 import { categories, projectCategory } from "./project-categories";
 import type { Category } from "./project-categories";
 import { CategoryFilter, FILTER_LEAVE_DURATION } from "./category-filter";
+import { layoutGrid } from "./grid-layout";
 
 const STRIDE_X_RATIO = 0.232;
 const STRIDE_Y_RATIO = 0.48667;
@@ -25,7 +26,6 @@ const CLICK_TOLERANCE = 6;
 const HOVER_INTENT_DELAY = 220;
 const HOVER_SPEED_LIMIT = 2;
 const FILTER_ENTER_STAGGER = 0.08;
-const FILTER_SALT = 0x5bd1e995;
 
 function mod(value: number, modulus: number) {
   return ((value % modulus) + modulus) % modulus;
@@ -35,16 +35,6 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-function hashCell(ix: number, iy: number, seed: number) {
-  let hash = ix | 0;
-  hash = (hash ^ (iy * 374761393)) | 0;
-  hash = (hash ^ seed) | 0;
-  hash = Math.imul(hash ^ (hash >>> 16), 2246822507);
-  hash = Math.imul(hash ^ (hash >>> 13), 3266489909);
-  hash ^= hash >>> 16;
-  return hash;
-}
-
 const imagesByCategory = new Map<Category, GridImage[]>(
   categories.map((category) => [
     category,
@@ -52,18 +42,15 @@ const imagesByCategory = new Map<Category, GridImage[]>(
   ])
 );
 
-function pickImage(
-  ix: number,
-  iy: number,
-  seed: number,
+function imagePool(category: Category | null) {
+  return category === null ? gridImages : imagesByCategory.get(category) ?? gridImages;
+}
+
+function layoutFor(
+  dims: { cols: number; rows: number; seed: number },
   category: Category | null
 ) {
-  const image = gridImages[mod(hashCell(ix, iy, seed), gridImages.length)];
-  if (category === null || projectCategory[image.project] === category) {
-    return image;
-  }
-  const pool = imagesByCategory.get(category) ?? gridImages;
-  return pool[mod(hashCell(iy, ix, seed ^ FILTER_SALT), pool.length)];
+  return layoutGrid(imagePool(category), dims.cols, dims.rows, dims.seed);
 }
 
 type CellCoords = { ix: number; iy: number };
@@ -405,9 +392,10 @@ export function Grid() {
     setSelectedCategory(category);
     setProjectFocus(null);
     field.classList.add("is--filtered");
+    const nextLayout = layoutFor(dims, category);
     cellsRef.current.forEach(({ ix, iy }, cell) => {
-      const nextImage = pickImage(ix, iy, dims.seed, category);
-      cell.classList.toggle("is--leaving", cell.dataset.src !== nextImage.src);
+      const nextImage = nextLayout[iy]?.[ix];
+      cell.classList.toggle("is--leaving", cell.dataset.src !== nextImage?.src);
     });
     window.clearTimeout(filterTimerRef.current);
     filterTimerRef.current = window.setTimeout(() => {
@@ -417,13 +405,14 @@ export function Grid() {
 
   const tiles = useMemo(() => {
     if (dims.seed === 0) return null;
+    const layout = layoutFor(dims, filter.category);
     const view = viewRef.current;
     const shift = Math.floor(BUFFER / 2);
     const viewportWidth = view.strideX / STRIDE_X_RATIO;
     const viewportHeight = view.strideY / STRIDE_Y_RATIO;
     return Array.from({ length: dims.rows }, (_, iy) =>
       Array.from({ length: dims.cols }, (_, ix) => {
-        const image = pickImage(ix, iy, dims.seed, filter.category);
+        const image = layout[iy][ix];
         const centerX = (ix - shift + 0.5) * view.strideX;
         const centerY =
           (iy - shift + 0.5) * view.strideY +

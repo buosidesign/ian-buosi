@@ -2,12 +2,29 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useTheme } from "@/hooks/useTheme";
+import { setTheme } from "./theme";
 
 export function SiteLogo() {
   return (
     <Link href="/" className="c-logo">
       Ian Buosi
     </Link>
+  );
+}
+
+function ThemeToggle() {
+  const theme = useTheme();
+  const nextTheme = theme === "dark" ? "light" : "dark";
+  return (
+    <button
+      type="button"
+      className="c-nav__theme"
+      aria-label={`Switch to ${nextTheme} mode`}
+      onClick={() => setTheme(nextTheme)}
+    >
+      {nextTheme === "dark" ? "Dark" : "Light"}
+    </button>
   );
 }
 
@@ -32,6 +49,9 @@ export function SiteNav() {
         </li>
         <li>
           <Link href="/about">About</Link>
+        </li>
+        <li>
+          <ThemeToggle />
         </li>
       </ul>
     </nav>

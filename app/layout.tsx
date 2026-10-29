@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { ogImage } from "./seo/og-image";
 import { PersonJsonLd } from "./seo/person-json-ld";
-import { colorLight, siteDescription, siteName, siteUrl } from "./seo/site";
+import { colorDark, colorLight, siteDescription, siteName, siteUrl } from "./seo/site";
+import { themeBootScript } from "./theme";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -13,8 +14,8 @@ const archivo = Archivo({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${siteName} — Photographer & Director`,
-    template: `%s — ${siteName}`,
+    default: `${siteName} - Photographer & Director`,
+    template: `%s - ${siteName}`,
   },
   description: siteDescription,
   applicationName: siteName,
@@ -45,7 +46,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: colorLight,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: colorLight },
+    { media: "(prefers-color-scheme: dark)", color: colorDark },
+  ],
 };
 
 export default function RootLayout({
@@ -54,7 +58,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang="en" className={archivo.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
       <body className="home">
         <PersonJsonLd />
         {children}

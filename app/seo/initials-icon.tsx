@@ -18,7 +18,6 @@ export async function renderInitialsIcon(size: number) {
           color: colorLight,
           fontFamily: "Archivo",
           fontSize: size * 0.56,
-          letterSpacing: size * -0.02,
         }}
       >
         {initials}

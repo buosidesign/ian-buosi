@@ -55,14 +55,14 @@ export function ProjectModal({
             <div
               key={video.src}
               className={`c-projectmodal__video${
-                video.height > video.width ? " is--portrait" : ""
+                (video.height ?? 0) > (video.width ?? 0) ? " is--portrait" : ""
               }`}
             >
               <video
                 src={video.src}
-                poster={video.poster}
-                width={video.width}
-                height={video.height}
+                poster={video.poster ?? undefined}
+                width={video.width ?? undefined}
+                height={video.height ?? undefined}
                 controls
                 playsInline
                 preload="none"

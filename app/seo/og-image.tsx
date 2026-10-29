@@ -18,7 +18,6 @@ export async function renderOgImage() {
           color: colorDark,
           fontFamily: "Archivo",
           fontSize: 148,
-          letterSpacing: -4,
         }}
       >
         {siteName}

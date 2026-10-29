@@ -1,6 +1,9 @@
 :root {
     --color-dark: #1A1A1A;
     --color-light: #F2F2F2;
+    --color-bg: var(--color-light);
+    --color-fg: var(--color-dark);
+    color-scheme: light;
     --font-family-heading: var(--font-archivo), "Helvetica";
     --font-family-body: var(--font-archivo), "Helvetica";
     --font-family-button: var(--font-archivo), "Helvetica";
@@ -41,6 +44,20 @@
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --color-bg: var(--color-dark);
+        --color-fg: var(--color-light);
+        color-scheme: dark;
+    }
+}
+
+:root[data-theme="dark"] {
+    --color-bg: var(--color-dark);
+    --color-fg: var(--color-light);
+    color-scheme: dark;
+}
+
 @media only screen and (max-width: 768px) {
     :root {
         --top-bottom-lheight: 24px;
@@ -62,7 +79,7 @@ html {
 }
 
 body {
-    background: var(--color-light);
+    background: var(--color-bg);
     height: 100%;
     overflow: hidden;
     font-family: var(--font-family-body);
@@ -70,7 +87,7 @@ body {
     font-weight: 800;
     letter-spacing: 0.02em;
     text-transform: uppercase;
-    color: var(--color-dark);
+    color: var(--color-fg);
 }
 
 body::before {
@@ -92,7 +109,7 @@ body.has--finished::before {
 
 a {
     text-decoration: none;
-    color: var(--color-dark);
+    color: var(--color-fg);
     letter-spacing: 0.02em;
 }
 
@@ -154,6 +171,7 @@ img {
     height: 100%;
     height: 100dvh;
     overflow: hidden;
+    background: var(--color-bg);
     user-select: none;
     -webkit-user-select: none;
 }
@@ -168,7 +186,7 @@ img {
     z-index: 995;
     pointer-events: none;
     backdrop-filter: blur(12px);
-    background-color: color-mix(in srgb, var(--color-light) 100%, transparent);
+    background-color: color-mix(in srgb, var(--color-bg) 100%, transparent);
     opacity: 1;
     transition:
         backdrop-filter 0.49s var(--cubic-2),
@@ -178,7 +196,7 @@ img {
 body.has--loaded .c-stage::before {
     transition-delay: 0.1s;
     backdrop-filter: blur(0px);
-    background-color: color-mix(in srgb, var(--color-light) 0%, transparent);
+    background-color: color-mix(in srgb, var(--color-bg) 0%, transparent);
 }
 
 .c-gregor {
@@ -323,7 +341,7 @@ html.has--landed .c-about__links .anchor-item a {
 }
 
 .c-about__links .anchor-item a:hover {
-    border-color: var(--color-dark);
+    border-color: var(--color-fg);
 }
 
 .c-notfound__inner {
@@ -362,7 +380,7 @@ html.has--landed .c-about__links .anchor-item a {
 }
 
 .c-notfound__link a:hover {
-    border-color: var(--color-dark);
+    border-color: var(--color-fg);
 }
 
 .c-notfound__title,
@@ -467,7 +485,7 @@ html.has--landed .c-logo {
     letter-spacing: 0.02em;
     text-transform: uppercase;
     line-height: 1.3;
-    color: var(--color-dark);
+    color: var(--color-fg);
     background: none;
     border: none;
     cursor: pointer;
@@ -584,7 +602,7 @@ html.has--landed .c-list__items .c-list__item.is--leaving {
     visibility: hidden;
     opacity: 0;
     backdrop-filter: blur(0px);
-    background-color: color-mix(in srgb, var(--color-light) 0%, transparent);
+    background-color: color-mix(in srgb, var(--color-bg) 0%, transparent);
     transition: all 0.49s var(--cubic-2);
 }
 
@@ -592,7 +610,7 @@ html.has--landed .c-list__items .c-list__item.is--leaving {
     visibility: visible;
     opacity: 1;
     backdrop-filter: blur(12px);
-    background-color: color-mix(in srgb, var(--color-light) 78%, transparent);
+    background-color: color-mix(in srgb, var(--color-bg) 78%, transparent);
 }
 
 .c-projectmodal__header {
@@ -615,7 +633,7 @@ html.has--landed .c-list__items .c-list__item.is--leaving {
     font-size: var(--font-size-h4);
     font-weight: 800;
     line-height: var(--top-bottom-lheight);
-    color: var(--color-dark);
+    color: var(--color-fg);
     background: none;
     border: none;
     cursor: pointer;
@@ -789,7 +807,7 @@ html.has--landed .c-nav__opener {
     perspective: 1000px;
 }
 
-.c-nav__links a {
+.c-nav__links :is(a, button) {
     display: block;
     font-size: var(--font-size-h6);
     line-height: 1.6;
@@ -801,26 +819,43 @@ html.has--landed .c-nav__opener {
     transition: all 0.49s var(--cubic);
 }
 
-.c-nav__links li:nth-child(1) a {
+.c-nav__links li:nth-child(1) :is(a, button) {
     transition-delay: 0s;
 }
 
-.c-nav__links li:nth-child(2) a {
+.c-nav__links li:nth-child(2) :is(a, button) {
     transition-delay: 0.04s;
 }
 
-.c-nav__links li:nth-child(3) a {
+.c-nav__links li:nth-child(3) :is(a, button) {
     transition-delay: 0.08s;
 }
 
-.c-nav:hover .c-nav__links a,
-.c-nav.is--open .c-nav__links a {
+.c-nav__links li:nth-child(4) :is(a, button) {
+    transition-delay: 0.12s;
+}
+
+.c-nav__theme {
+    width: 100%;
+    padding: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-align: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.c-nav:hover .c-nav__links :is(a, button),
+.c-nav.is--open .c-nav__links :is(a, button) {
     opacity: 1;
     transform: none;
 }
 
 @media (hover: hover) {
-    .c-nav .c-nav__links:hover a:not(:hover) {
+    .c-nav .c-nav__links:hover :is(a, button):not(:hover) {
         opacity: 0.25;
         transition-delay: 0s;
     }

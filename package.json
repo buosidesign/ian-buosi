@@ -11,10 +11,11 @@
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types",
     "sync": "node scripts/sync-sanity.mjs",
-    "predev": "npm run sync",
-    "prebuild": "npm run sync",
+    "predev": "node scripts/sync-sanity.mjs --remote",
+    "prebuild": "node scripts/sync-sanity.mjs",
     "studio": "npm --prefix studio run dev",
-    "studio:deploy": "npm --prefix studio run deploy"
+    "studio:deploy": "npm --prefix studio run deploy",
+    "postbuild": "node scripts/sync-sanity.mjs --copy"
   },
   "dependencies": {
     "next": "16.2.10",

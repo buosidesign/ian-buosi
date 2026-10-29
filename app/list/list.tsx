@@ -5,6 +5,9 @@ import { useMemo, useRef, useState } from "react";
 import { preload } from "react-dom";
 import { useMountEffect } from "@/hooks/useMountEffect";
 import { usePageReveal } from "@/hooks/usePageReveal";
+import { useProjectRoute } from "@/hooks/useProjectRoute";
+import { projectPath } from "../project-routes";
+import { pageTitle } from "../seo/site";
 import { SiteLogo, SiteNav } from "../nav";
 import { ProjectModal } from "../project-modal";
 import { gridImages } from "../grid-images";
@@ -19,7 +22,7 @@ const PREVIEW_COUNT = 1;
 export function List() {
   usePageReveal();
   const [hoveredProject, setHoveredProject] = useState<string | null>(null);
-  const [openProject, setOpenProject] = useState<string | null>(null);
+  const { openProject, displayedProject, openProjectPage, closeProjectPage } = useProjectRoute("/list", pageTitle("Projects"));
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(
     null
   );
@@ -28,12 +31,11 @@ export function List() {
     version: number;
   }>({ category: null, version: 0 });
   const filterTimerRef = useRef(0);
-  const lastOpenProjectRef = useRef<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
 
   useMountEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenProject(null);
+      if (event.key === "Escape") closeProjectPage();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
@@ -140,22 +142,23 @@ export function List() {
         >
           {visibleProjects.map((project, index) => (
             <li key={project.name} style={{ "--index": index } as React.CSSProperties}>
-              <button
-                type="button"
+              <a
+                href={projectPath(project.name)}
                 className={`c-list__item${
                   isLeaving(project.name) ? " is--leaving" : ""
                 }`}
                 onMouseEnter={() => setHoveredProject(project.name)}
                 onMouseLeave={() => setHoveredProject(null)}
-                onClick={() => {
-                  lastOpenProjectRef.current = project.name;
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                  event.preventDefault();
                   modalRef.current?.scrollTo(0, 0);
-                  setOpenProject(project.name);
+                  openProjectPage(project.name);
                 }}
               >
                 {project.name}
                 <sup className="c-list__count">{project.count}</sup>
-              </button>
+              </a>
             </li>
           ))}
         </ul>
@@ -163,9 +166,9 @@ export function List() {
       <CategoryFilter selected={selectedCategory} onSelect={selectCategory} />
       <ProjectModal
         ref={modalRef}
-        project={openProject ?? lastOpenProjectRef.current}
+        project={displayedProject}
         isOpen={openProject !== null}
-        onClose={() => setOpenProject(null)}
+        onClose={closeProjectPage}
       />
       <SiteNav />
     </div>

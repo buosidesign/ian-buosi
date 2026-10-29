@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { ogImage } from "./seo/og-image";
 import { PersonJsonLd } from "./seo/person-json-ld";
-import { colorDark, colorLight, siteDescription, siteName, siteUrl } from "./seo/site";
+import { colorDark, colorLight, homeTitle, siteDescription, siteName, siteUrl } from "./seo/site";
 import { themeBootScript } from "./theme";
 import "./globals.css";
 
@@ -14,7 +14,7 @@ const archivo = Archivo({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${siteName} - Photographer & Director`,
+    default: homeTitle,
     template: `%s - ${siteName}`,
   },
   description: siteDescription,

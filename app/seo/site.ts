@@ -7,3 +7,8 @@ export const instagramUrl = siteContent.settings.instagram;
 export const contactEmail = siteContent.settings.email;
 export const colorDark = "#1A1A1A";
 export const colorLight = "#F2F2F2";
+export const homeTitle = `${siteName} - Photographer & Director`;
+
+export function pageTitle(title: string) {
+  return `${title} - ${siteName}`;
+}

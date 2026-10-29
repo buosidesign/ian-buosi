@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { Grid } from "./grid";
 import { pageMetadata } from "./seo/page-metadata";
-import { siteDescription, siteName } from "./seo/site";
+import { homeTitle, siteDescription, siteName } from "./seo/site";
 
 export const metadata: Metadata = {
   ...pageMetadata({
-    title: `${siteName} - Photographer & Director`,
+    title: homeTitle,
     description: siteDescription,
     path: "/",
   }),
-  title: { absolute: `${siteName} - Photographer & Director` },
+  title: { absolute: homeTitle },
 };
 
 export default function Home() {

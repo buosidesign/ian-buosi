@@ -48,5 +48,5 @@ next-env.d.ts
 .dev.vars*
 
 # sanity content
-/public/media/
+/.sanity-media/
 /app/content/site-content.json

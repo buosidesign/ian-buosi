@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent } from "react";
 import { useMountEffect } from "@/hooks/useMountEffect";
 import { usePageReveal } from "@/hooks/usePageReveal";
+import { useProjectRoute } from "@/hooks/useProjectRoute";
 import { SiteNav } from "./nav";
 import { ProjectModal } from "./project-modal";
 import { gridImages } from "./grid-images";
@@ -13,6 +14,7 @@ import { categories, projectCategory } from "./project-categories";
 import type { Category } from "./project-categories";
 import { CategoryFilter, FILTER_LEAVE_DURATION } from "./category-filter";
 import { layoutGrid } from "./grid-layout";
+import { homeTitle } from "./seo/site";
 
 const STRIDE_X_RATIO = 0.232;
 const STRIDE_Y_RATIO = 0.48667;
@@ -59,7 +61,7 @@ export function Grid() {
   usePageReveal();
   const [dims, setDims] = useState({ cols: 0, rows: 0, seed: 0 });
   const [focusedProject, setFocusedProject] = useState<string | null>(null);
-  const [openProject, setOpenProject] = useState<string | null>(null);
+  const { openProject, displayedProject, openProjectPage, closeProjectPage } = useProjectRoute("/", homeTitle);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(
     null
   );
@@ -68,7 +70,6 @@ export function Grid() {
     version: number;
   }>({ category: null, version: 0 });
   const filterTimerRef = useRef(0);
-  const lastOpenProjectRef = useRef<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const hoverTimerRef = useRef(0);
   const fieldRef = useRef<HTMLDivElement>(null);
@@ -160,7 +161,7 @@ export function Grid() {
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenProject(null);
+      if (event.key === "Escape") closeProjectPage();
     };
 
     field.addEventListener("wheel", onWheel, { passive: false });
@@ -381,9 +382,8 @@ export function Grid() {
       .project;
     if (!project) return;
     setProjectFocus(null);
-    lastOpenProjectRef.current = project;
     modalRef.current?.scrollTo(0, 0);
-    setOpenProject(project);
+    openProjectPage(project);
   };
 
   const selectCategory = (category: Category | null) => {
@@ -509,9 +509,9 @@ export function Grid() {
       <CategoryFilter selected={selectedCategory} onSelect={selectCategory} />
       <ProjectModal
         ref={modalRef}
-        project={openProject ?? lastOpenProjectRef.current}
+        project={displayedProject}
         isOpen={openProject !== null}
-        onClose={() => setOpenProject(null)}
+        onClose={closeProjectPage}
       />
       <SiteNav />
     </div>

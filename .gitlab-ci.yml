@@ -13,7 +13,7 @@ deploy:
   cache:
     - key: sanity-media
       paths:
-        - public/media/
+        - .sanity-media/
     - key:
         files:
           - package-lock.json

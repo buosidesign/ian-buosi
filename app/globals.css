@@ -479,6 +479,8 @@ html.has--landed .c-logo {
 }
 
 .c-list__item {
+    display: inline-block;
+    padding: 1px 6px;
     font-family: var(--font-family-body);
     font-size: var(--font-size-h3);
     font-weight: 800;

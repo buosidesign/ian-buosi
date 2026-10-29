@@ -8,7 +8,7 @@ export type SiteContent = {
     instagram: string;
     description: string;
   };
-  projects: { title: string; category: Category }[];
+  projects: { title: string; slug: string; category: Category }[];
   images: {
     src: string;
     width: number;

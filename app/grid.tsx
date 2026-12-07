@@ -508,6 +508,7 @@ export function Grid() {
                 height={image.height}
                 alt={image.alt}
                 sizes="40vw"
+                loading={inViewport ? "eager" : "lazy"}
                 draggable={false}
               />
             </div>

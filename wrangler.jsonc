@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ian-buosi",
-  "account_id": "333bfa36803574d65d5a3d9149b9f412",
+  "account_id": "fe5a8566044822831b2e5907cfc21f01",
   "compatibility_date": "2026-10-01",
   "assets": {
     "directory": "./out",

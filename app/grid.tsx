@@ -272,7 +272,7 @@ export function Grid() {
 
   const onPointerOver = (event: ReactPointerEvent<HTMLDivElement>) => {
     const view = viewRef.current;
-    if (view.dragging) return;
+    if (view.dragging || event.pointerType === "touch") return;
     const target = event.target as HTMLElement;
     const cell =
       target.tagName === "IMG" ? target.closest<HTMLElement>(".canvas-item") : null;

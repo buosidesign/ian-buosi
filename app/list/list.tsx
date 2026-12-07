@@ -147,8 +147,10 @@ export function List() {
                 className={`c-list__item${
                   isLeaving(project.name) ? " is--leaving" : ""
                 }`}
-                onMouseEnter={() => setHoveredProject(project.name)}
-                onMouseLeave={() => setHoveredProject(null)}
+                onPointerEnter={(event) => {
+                  if (event.pointerType !== "touch") setHoveredProject(project.name);
+                }}
+                onPointerLeave={() => setHoveredProject(null)}
                 onClick={(event) => {
                   if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
                   event.preventDefault();

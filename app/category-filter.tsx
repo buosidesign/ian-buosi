@@ -29,7 +29,9 @@ export function CategoryFilter({
             category === selected ? " is--active" : ""
           }`}
           aria-pressed={category === selected}
-          onPointerEnter={() => onPreview?.(category)}
+          onPointerEnter={(event) => {
+            if (event.pointerType !== "touch") onPreview?.(category);
+          }}
           onFocus={() => onPreview?.(category)}
           onBlur={() => onPreview?.(undefined)}
           onClick={() => onSelect(category)}

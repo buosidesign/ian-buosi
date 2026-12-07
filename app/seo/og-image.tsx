@@ -4,6 +4,8 @@ import { colorDark, colorLight, siteName } from "./site";
 
 export const ogImage = { url: "/og.png", width: 1200, height: 630, alt: siteName, type: "image/png" };
 
+const ogText = siteName.toUpperCase();
+
 export async function renderOgImage() {
   return new ImageResponse(
     (
@@ -18,15 +20,16 @@ export async function renderOgImage() {
           color: colorDark,
           fontFamily: brandFontName,
           fontSize: 148,
+          letterSpacing: 3,
         }}
       >
-        {siteName}
+        {ogText}
       </div>
     ),
     {
       width: ogImage.width,
       height: ogImage.height,
-      fonts: [{ name: brandFontName, data: await loadBrandFont(siteName), weight: 400 }],
+      fonts: [{ name: brandFontName, data: await loadBrandFont(ogText), weight: 400 }],
     },
   );
 }

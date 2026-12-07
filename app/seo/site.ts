@@ -12,3 +12,9 @@ export const homeTitle = `${siteName} - Photographer & Director`;
 export function pageTitle(title: string) {
   return `${title} - ${siteName}`;
 }
+export const personId = `${siteUrl}/#person`;
+export const websiteId = `${siteUrl}/#website`;
+
+export function absoluteUrl(pathOrUrl: string) {
+  return pathOrUrl.startsWith("http") ? pathOrUrl : `${siteUrl}${pathOrUrl}`;
+}

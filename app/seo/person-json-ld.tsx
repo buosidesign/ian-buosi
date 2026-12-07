@@ -1,7 +1,9 @@
-import { contactEmail, instagramUrl, siteDescription, siteName, siteUrl } from "./site";
+import { JsonLd } from "./json-ld";
+import { contactEmail, instagramUrl, personId, siteDescription, siteName, siteUrl, websiteId } from "./site";
 
 const person = {
   "@type": "Person",
+  "@id": personId,
   name: siteName,
   url: siteUrl,
   description: siteDescription,
@@ -15,21 +17,14 @@ const person = {
 
 const website = {
   "@type": "WebSite",
+  "@id": websiteId,
   name: siteName,
   url: siteUrl,
-  author: { "@type": "Person", name: siteName, url: siteUrl },
-};
-
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [person, website],
+  inLanguage: "en-US",
+  author: { "@id": personId },
+  publisher: { "@id": personId },
 };
 
 export function PersonJsonLd() {
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
-    />
-  );
+  return <JsonLd data={{ "@context": "https://schema.org", "@graph": [person, website] }} />;
 }

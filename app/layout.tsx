@@ -38,7 +38,10 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-video-preview": -1, "max-snippet": -1 },
   },
   icons: {
-    icon: [{ url: "/icon.png", type: "image/png", sizes: "64x64" }],
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icon.png", type: "image/png", sizes: "96x96" },
+    ],
     apple: [{ url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
   },
   openGraph: { siteName, type: "website", locale: "en_US", url: "/", images: [ogImage] },
@@ -47,6 +50,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: colorLight },
     { media: "(prefers-color-scheme: dark)", color: colorDark },

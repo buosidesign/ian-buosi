@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { List } from "../../list/list";
 import { projectBySlug } from "../../project-routes";
 import { pageMetadata } from "../../seo/page-metadata";
+import { ProjectJsonLd } from "../../seo/project-json-ld";
 import { siteName } from "../../seo/site";
 
 type ProjectPageProps = { params: Promise<{ slug: string }> };
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   if (!project) return {};
   return pageMetadata({
     title: project.title,
-    description: `${project.title} by ${siteName}. ${project.category} photography and film.`,
+    description: `${project.title}, a ${project.category.toLowerCase()} project by ${siteName}, New York photographer and director.`,
     path: `/projects/${project.slug}`,
   });
 }
@@ -28,6 +29,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   if (!project) notFound();
   return (
     <>
+      <ProjectJsonLd project={project} />
       <h1 className="u-sr-only">{project.title}</h1>
       <List />
     </>

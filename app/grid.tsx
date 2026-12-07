@@ -59,6 +59,8 @@ function layoutFor(
 
 type CellCoords = { ix: number; iy: number };
 
+type SafariGestureEvent = Event & { scale: number; clientX: number; clientY: number };
+
 export function Grid() {
   usePageReveal();
   const [dims, setDims] = useState({ cols: 0, rows: 0, seed: 0 });
@@ -147,22 +149,36 @@ export function Grid() {
       seed: (Math.random() * 1e9) | 0 || 1,
     }));
 
-    const onWheel = (event: WheelEvent) => {
-      event.preventDefault();
-      setHasExplored(true);
+    const zoomAroundPoint = (requestedScale: number, clientX: number, clientY: number) => {
       const oldScale = view.scale;
-      const nextScale = clamp(
-        oldScale - event.deltaY * ZOOM_SENSITIVITY,
-        MIN_SCALE,
-        MAX_SCALE
-      );
+      const nextScale = clamp(requestedScale, MIN_SCALE, MAX_SCALE);
       if (nextScale === oldScale) return;
       const rect = field.getBoundingClientRect();
-      const cursorX = event.clientX - rect.left;
-      const cursorY = event.clientY - rect.top;
+      const cursorX = clientX - rect.left;
+      const cursorY = clientY - rect.top;
       view.offsetX = (view.offsetX - cursorX) * (nextScale / oldScale) + cursorX;
       view.offsetY = (view.offsetY - cursorY) * (nextScale / oldScale) + cursorY;
       view.scale = nextScale;
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      setHasExplored(true);
+      zoomAroundPoint(view.scale - event.deltaY * ZOOM_SENSITIVITY, event.clientX, event.clientY);
+    };
+
+    let gestureStartScale = 1;
+    const onGestureStart = (event: Event) => {
+      event.preventDefault();
+      gestureStartScale = view.scale;
+    };
+
+    const onGestureChange = (event: Event) => {
+      event.preventDefault();
+      if (view.pointers.size >= 2) return;
+      const gesture = event as SafariGestureEvent;
+      setHasExplored(true);
+      zoomAroundPoint(gestureStartScale * gesture.scale, gesture.clientX, gesture.clientY);
     };
 
     const onResize = () => {
@@ -175,6 +191,8 @@ export function Grid() {
     };
 
     field.addEventListener("wheel", onWheel, { passive: false });
+    field.addEventListener("gesturestart", onGestureStart);
+    field.addEventListener("gesturechange", onGestureChange);
     window.addEventListener("resize", onResize);
     window.addEventListener("keydown", onKeyDown);
 
@@ -223,6 +241,8 @@ export function Grid() {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("keydown", onKeyDown);
       field.removeEventListener("wheel", onWheel);
+      field.removeEventListener("gesturestart", onGestureStart);
+      field.removeEventListener("gesturechange", onGestureChange);
     };
   });
 

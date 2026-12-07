@@ -88,7 +88,12 @@ async function download({ name, url }) {
   return true;
 }
 
-async function downloadAll(files) {
+function uniqueByName(files) {
+  return [...new Map(files.map((file) => [file.name, file])).values()];
+}
+
+async function downloadAll(allFiles) {
+  const files = uniqueByName(allFiles);
   let downloaded = 0;
   for (let start = 0; start < files.length; start += batchSize) {
     const results = await Promise.all(files.slice(start, start + batchSize).map(download));

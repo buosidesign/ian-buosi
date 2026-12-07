@@ -50,3 +50,7 @@ next-env.d.ts
 # sanity content
 /.sanity-media/
 /app/content/site-content.json
+
+# local docs and tooling
+*.md
+.impeccable/

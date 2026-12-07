@@ -6,7 +6,7 @@ import type { PointerEvent as ReactPointerEvent, MouseEvent as ReactMouseEvent }
 import { useMountEffect } from "@/hooks/useMountEffect";
 import { usePageReveal } from "@/hooks/usePageReveal";
 import { useProjectRoute } from "@/hooks/useProjectRoute";
-import { SiteNav } from "./nav";
+import { SiteLogo, SiteNav } from "./nav";
 import { ProjectModal } from "./project-modal";
 import { gridImages } from "./grid-images";
 import type { GridImage } from "./grid-images";
@@ -14,6 +14,7 @@ import { categories, projectCategory } from "./project-categories";
 import type { Category } from "./project-categories";
 import { CategoryFilter, FILTER_LEAVE_DURATION } from "./category-filter";
 import { layoutGrid } from "./grid-layout";
+import { ProjectIndex } from "./project-index";
 import { homeTitle } from "./seo/site";
 
 const STRIDE_X_RATIO = 0.232;
@@ -28,6 +29,7 @@ const CLICK_TOLERANCE = 6;
 const HOVER_INTENT_DELAY = 220;
 const HOVER_SPEED_LIMIT = 2;
 const FILTER_ENTER_STAGGER = 0.08;
+const INDEX_CLOSE_DELAY = 400;
 
 function mod(value: number, modulus: number) {
   return ((value % modulus) + modulus) % modulus;
@@ -61,10 +63,17 @@ export function Grid() {
   usePageReveal();
   const [dims, setDims] = useState({ cols: 0, rows: 0, seed: 0 });
   const [focusedProject, setFocusedProject] = useState<string | null>(null);
+  const [centerLabel, setCenterLabel] = useState("Ian Buosi");
+  const [hasExplored, setHasExplored] = useState(false);
   const { openProject, displayedProject, openProjectPage, closeProjectPage } = useProjectRoute("/", homeTitle);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(
     null
   );
+  const [index, setIndex] = useState<{
+    category: Category | null;
+    isOpen: boolean;
+  }>({ category: null, isOpen: false });
+  const indexCloseTimerRef = useRef(0);
   const [filter, setFilter] = useState<{
     category: Category | null;
     version: number;
@@ -140,6 +149,7 @@ export function Grid() {
 
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
+      setHasExplored(true);
       const oldScale = view.scale;
       const nextScale = clamp(
         oldScale - event.deltaY * ZOOM_SENSITIVITY,
@@ -229,6 +239,7 @@ export function Grid() {
       );
     });
     setFocusedProject(project);
+    if (project !== null) setCenterLabel(project);
   };
 
   const scheduleProjectFocus = (project: string | null) => {
@@ -278,6 +289,7 @@ export function Grid() {
       view.moved = true;
       view.vx = view.vy = 0;
       setProjectFocus(null);
+      setHasExplored(true);
       return;
     }
     view.pointerActive = true;
@@ -332,6 +344,7 @@ export function Grid() {
       view.moved = true;
       view.dragging = true;
       setProjectFocus(null);
+      setHasExplored(true);
       field.classList.add("is--dragging");
       field.setPointerCapture?.(view.pointerId);
       view.captured = true;
@@ -381,12 +394,38 @@ export function Grid() {
     const project = target.closest<HTMLElement>(".canvas-item")?.dataset
       .project;
     if (!project) return;
+    showProject(project);
+  };
+
+  const showProject = (project: string) => {
     setProjectFocus(null);
     modalRef.current?.scrollTo(0, 0);
     openProjectPage(project);
   };
 
+  const keepIndexOpen = () => {
+    window.clearTimeout(indexCloseTimerRef.current);
+  };
+
+  const closeIndexSoon = () => {
+    keepIndexOpen();
+    indexCloseTimerRef.current = window.setTimeout(() => {
+      setIndex((current) => ({ ...current, isOpen: false }));
+    }, INDEX_CLOSE_DELAY);
+  };
+
+  const previewCategory = (category: Category | null | undefined) => {
+    if (category === undefined) {
+      closeIndexSoon();
+      return;
+    }
+    keepIndexOpen();
+    setIndex({ category, isOpen: true });
+  };
+
   const selectCategory = (category: Category | null) => {
+    keepIndexOpen();
+    setIndex((current) => ({ ...current, isOpen: false }));
     const field = fieldRef.current;
     if (!field || category === selectedCategory) return;
     setSelectedCategory(category);
@@ -480,11 +519,15 @@ export function Grid() {
 
   return (
     <div className="c-stage">
-      <div className="c-gregor">
+      <div
+        className={`c-gregor${hasExplored && focusedProject === null ? " is--hidden" : ""}`}
+        aria-hidden={hasExplored && focusedProject === null}
+      >
         <div className="c-gregor__inner align--center">
-          {focusedProject ?? "Ian Buosi"}
+          {focusedProject ?? (hasExplored ? centerLabel : "Ian Buosi")}
         </div>
       </div>
+      <SiteLogo isHidden={!hasExplored} />
       <main className="c-body">
         <section className="c-section">
           <div
@@ -506,7 +549,19 @@ export function Grid() {
           </div>
         </section>
       </main>
-      <CategoryFilter selected={selectedCategory} onSelect={selectCategory} />
+      <ProjectIndex
+        category={index.category}
+        isOpen={index.isOpen}
+        onPointerEnter={keepIndexOpen}
+        onPointerLeave={closeIndexSoon}
+        onHover={setProjectFocus}
+        onOpen={showProject}
+      />
+      <CategoryFilter
+        selected={selectedCategory}
+        onSelect={selectCategory}
+        onPreview={previewCategory}
+      />
       <ProjectModal
         ref={modalRef}
         project={displayedProject}

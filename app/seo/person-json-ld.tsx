@@ -1,7 +1,6 @@
 import { contactEmail, instagramUrl, siteDescription, siteName, siteUrl } from "./site";
 
 const person = {
-  "@context": "https://schema.org",
   "@type": "Person",
   name: siteName,
   url: siteUrl,
@@ -15,18 +14,22 @@ const person = {
 };
 
 const website = {
-  "@context": "https://schema.org",
   "@type": "WebSite",
   name: siteName,
   url: siteUrl,
   author: { "@type": "Person", name: siteName, url: siteUrl },
 };
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [person, website],
+};
+
 export function PersonJsonLd() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify([person, website]).replace(/</g, "\\u003c") }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
     />
   );
 }

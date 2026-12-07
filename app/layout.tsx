@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { IBM_Plex_Mono } from "next/font/google";
 import { ogImage } from "./seo/og-image";
 import { PersonJsonLd } from "./seo/person-json-ld";
 import { colorDark, colorLight, homeTitle, siteDescription, siteName, siteUrl } from "./seo/site";
 import { themeBootScript } from "./theme";
 import "./globals.css";
 
-const archivo = Archivo({
+const plexMono = IBM_Plex_Mono({
+  weight: "400",
   subsets: ["latin"],
-  variable: "--font-archivo",
+  variable: "--font-plex-mono",
 });
 
 export const metadata: Metadata = {
@@ -58,7 +59,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={archivo.variable} suppressHydrationWarning>
+    <html lang="en" className={plexMono.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>

@@ -5,10 +5,16 @@ import { useState } from "react";
 import { useTheme } from "@/hooks/useTheme";
 import { setTheme } from "./theme";
 
-export function SiteLogo() {
+export function SiteLogo({ isHidden = false }: { isHidden?: boolean }) {
   return (
-    <Link href="/" className="c-logo">
-      Ian Buosi
+    <Link
+      href="/"
+      className={`c-logo${isHidden ? " is--hidden" : ""}`}
+      aria-label="Ian Buosi, home"
+      aria-hidden={isHidden || undefined}
+      tabIndex={isHidden ? -1 : undefined}
+    >
+      IB
     </Link>
   );
 }

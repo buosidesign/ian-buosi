@@ -1,1 +1,1 @@
-export const categories = ["Fashion", "Editorial", "Commercial", "Music"] as const;
+export const categories = ["Fashion", "Commercial", "Music"] as const;

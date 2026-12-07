@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { loadArchivo } from "./archivo-font";
+import { brandFontName, loadBrandFont } from "./brand-font";
 import { colorDark, colorLight } from "./site";
 
 const initials = "IB";
@@ -16,7 +16,7 @@ export async function renderInitialsIcon(size: number) {
           justifyContent: "center",
           background: colorDark,
           color: colorLight,
-          fontFamily: "Archivo",
+          fontFamily: brandFontName,
           fontSize: size * 0.56,
         }}
       >
@@ -26,7 +26,7 @@ export async function renderInitialsIcon(size: number) {
     {
       width: size,
       height: size,
-      fonts: [{ name: "Archivo", data: await loadArchivo(initials), weight: 800 }],
+      fonts: [{ name: brandFontName, data: await loadBrandFont(initials), weight: 400 }],
     },
   );
 }

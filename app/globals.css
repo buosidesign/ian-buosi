@@ -513,6 +513,12 @@ html.has--landed .c-logo.is--hidden {
     display: none;
 }
 
+@media only screen and (max-width: 768px) {
+    .c-list__inner {
+        padding-bottom: calc(var(--edge-bottom) + var(--top-bottom-lheight) + var(--space-8));
+    }
+}
+
 .c-list__items {
     list-style: none;
     text-align: center;
